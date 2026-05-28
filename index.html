@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 비료사업담당 워크샵 초대장</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff9a9e;
+            --secondary-color: #fecfef;
+            --attend-color: #4caf50; /* 참석 색상 */
+            --absent-color: #ff6b6b;  /* 불참 색상 */
+            --text-color: #555;
+            --bg-color: #fff0f0;
+            --card-bg: white;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Jua', sans-serif;
+            background: linear-gradient(135deg, var(--bg-color), #fff);
+            color: var(--text-color);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        .invitation-card {
+            background: var(--card-bg);
+            width: 90%; max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 154, 158, 0.3);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .character-img {
+            width: 120px; height: 120px;
+            background-color: #eee;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            animation: bounce 2s infinite;
+        }
+        .character-img[style*="display: none"] + div { display: block; } /* 이미지 없을 때 대체 문구 */
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        h1 { color: var(--primary-color); font-size: 1.5rem; margin-bottom: 10px; line-height: 1.4; }
+        .sub-title { color: #888; margin-bottom: 20px; font-size: 0.9rem; }
+
+        .countdown-container {
+            background: var(--secondary-color);
+            border-radius: 15px; padding: 15px;
+            margin: 20px 0; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px;
+        }
+        .time-box { display: flex; flex-direction: column; align-items: center; }
+        .time-val { font-size: 1.8rem; font-weight: bold; color: var(--primary-color); display: block; }
+        .time-label { font-size: 0.7rem; color: #888; margin-top: 5px; }
+
+        .info-section {
+            margin: 20px 0; text-align: left; background: #fff9f9;
+            padding: 15px; border-radius: 10px; border-left: 5px solid var(--primary-color);
+        }
+        .info-item { margin-bottom: 10px; font-size: 1.1rem; }
+        .info-label { font-weight: bold; color: var(--accent-color); display: block; }
+
+        /* 투표 섹션 */
+        .vote-section { margin-top: 25px; border-top: 1px dashed #ddd; padding-top: 20px; }
+        .vote-title { font-size: 1.2rem; margin-bottom: 15px; color: var(--text-color); }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .vote-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Jua', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .vote-btn.attend { border-color: var(--attend-color); color: var(--attend-color); }
+        .vote-btn.attend.active { background: var(--attend-color); color: white; border-color: var(--attend-color); box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3); }
+
+        .vote-btn.absent { border-color: var(--absent-color); color: var(--absent-color); }
+        .vote-btn.absent.active { background: var(--absent-color); color: white; border-color: var(--absent-color); box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3); }
+
+        .confirm-msg {
+            height: 20px; font-size: 0.9rem; margin-top: 5px; color: var(--attend-color);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .confirm-msg.show { opacity: 1; }
+
+        /* 관리자 영역 (기본 숨김) */
+        .admin-panel {
+            margin-top: 30px;
+            border-top: 2px dashed #ccc;
+            padding-top: 15px;
+            background: #fff9f9;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .admin-trigger {
+            font-size: 0.8rem;
+            color: #999;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        #adminLoginForm, #resultList {
+            display: none; /* 기본 숨김 */
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        #resultList {
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+
+        .result-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        .result-badge {
+            padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; color: white; font-weight: bold;
+        }
+        .badge-yes { background: var(--attend-color); }
+        .badge-no { background: var(--absent-color); }
+
+        input[type="password"] {
+            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: 'Jua'; margin-bottom: 10px;
+        }
+        .admin-btn {
+            width: 100%; padding: 10px; background: #555; color: white; border: none; border-radius: 5px; cursor: pointer;
+        }
+
+        @media (max-width: 350px) {
+            .countdown-container { flex-direction: column; align-items: center; }
+            .time-box { width: 100%; padding: 5px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+            .time-box:last-child { border-bottom: none; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="invitation-card">
+    <!-- 캐릭터 이미지 -->
+    <img src="좋은하루.jpg" alt="캐릭터" class="character-img" onerror="this.style.display='none'">
+
+    <h1>2026 년<br>비료사업담당 워크샵</h1>
+    <p class="sub-title">함께 성장하는 우리, 새로운 도약을 향하여!</p>
+
+    <!-- 카운트다운 -->
+    <div class="countdown-container" id="countdown">
+        <div class="time-box"><span class="time-val" id="days">00</span><span class="time-label">일</span></div>
+        <div class="time-box"><span class="time-val" id="hours">00</span><span class="time-label">시간</span></div>
+        <div class="time-box"><span class="time-val" id="minutes">00</span><span class="time-label">분</span></div>
+        <div class="time-box"><span class="time-val" id="seconds">00</span><span class="time-label">초</span></div>
+    </div>
+
+    <!-- 상세 정보 -->
+    <div class="info-section">
+        <div class="info-item"><span class="info-label">일시</span> 26.07.15 ~ 26.07.16</div>
+        <div class="info-item"><span class="info-label">대상</span> 비료사업담당 사무기술직 전체</div>
+        <div class="info-item"><span class="info-label">내용</span> 올해 상반기 성과를 공유하고 하반기 비전을 모색하기 위한 자리</div>
+    </div>
+
+    <!-- 투표 섹션 -->
+    <div class="vote-section">
+        <div class="vote-title">🎉 참석 여부를 선택해주세요</div>
+
+        <div class="btn-group">
+            <button class="vote-btn attend" onclick="castVote('attend')">✅ 참석</button>
+            <button class="vote-btn absent" onclick="castVote('absent')">❌ 불참</button>
+        </div>
+        <div class="confirm-msg" id="confirmMsg">투표가 완료되었습니다!</div>
+    </div>
+
+    <!-- 관리자 패널 (숨겨져 있음) -->
+    <div class="admin-panel">
+        <span class="admin-trigger" onclick="toggleAdmin()">🔒 관리자만 보기 (결과 조회)</span>
+
+        <div id="adminLoginForm">
+            <input type="password" id="adminPwd" placeholder="비밀번호 입력">
+            <button class="admin-btn" onclick="checkAdmin()">로그인</button>
+            <div style="font-size:0.75rem; color:#888; margin-top:5px;" id="loginError"></div>
+        </div>
+
+        <div id="resultList">
+            <h4 style="margin-bottom:10px; color:#555;">📊 실시간 투표 결과</h4>
+            <!-- 결과가 여기에 추가됨 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 1. 카운트다운 로직 ---
+    const targetDate = new Date("2026-07-15T00:00:00").getTime();
+
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+
+        if (distance < 0) {
+            document.getElementById("days").innerText = "D-DAY";
+            document.getElementById("hours").innerText = "--"; document.getElementById("minutes").innerText = "--"; document.getElementById("seconds").innerText = "--";
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+        document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+        document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+        document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+    }
+    setInterval(updateCountdown, 1000);
+
+    // --- 2. 투표 로직 (LocalStorage 사용) ---
+    const STORAGE_KEY = 'workshop_votes_2026';
+    let myVote = null; // 현재 사용자의 투표 상태 ('attend' or 'absent' or null)
+
+    // 페이지 로드 시 내 투표 상태 확인
+    window.onload = function() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            myVote = JSON.parse(stored).myVote;
+            updateButtonUI(myVote);
+            renderResults(); // 관리자가 아닐 때는 결과 안 보이지만, 데이터 로딩은 해둠
+        }
+    };
+
+    function castVote(type) {
+        // 이미 투표했으면 경고 (선택사항)
+        if (myVote === type) {
+            alert("이미 선택하신 항목입니다.");
+            return;
+        }
+
+        myVote = type;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ myVote: myVote }));
+
+        updateButtonUI(type);
+        showConfirmation();
+
+        // 전체 결과 다시 그리기 (관리자 모드일 때만 보이겠지만 데이터는 업데이트)
+        renderResults(); 
+    }
+
+    function updateButtonUI(selectedType) {
+        const btnAttend = document.querySelector('.vote-btn.attend');
+        const btnAbsent = document.querySelector('.vote-btn.absent');
+
+        if (selectedType === 'attend') {
+            btnAttend.classList.add('active');
+            btnAbsent.classList.remove('active');
+        } else if (selectedType === 'absent') {
+            btnAbsent.classList.add('active');
+            btnAttend.classList.remove('active');
+        } else {
+            btnAttend.classList.remove('active');
+            btnAbsent.classList.remove('active');
+        }
+    }
+
+    function showConfirmation() {
+        const msg = document.getElementById('confirmMsg');
+        msg.classList.add('show');
+        setTimeout(() => msg.classList.remove('show'), 2000);
+    }
+
+    // --- 3. 관리자 모드 로직 ---
+    function toggleAdmin() {
+        const form = document.getElementById('adminLoginForm');
+        const list = document.getElementById('resultList');
+
+        if (form.style.display === 'block') {
+            form.style.display = 'none';
+            list.style.display = 'none';
+        } else {
+            form.style.display = 'block';
+            list.style.display = 'none'; // 로그인 전에는 결과도 숨김
+            document.getElementById('loginError').innerText = "";
+        }
+    }
+
+    function checkAdmin() {
+        const pwdInput = document.getElementById('adminPwd');
+        const errorMsg = document.getElementById('loginError');
+        const form = document.getElementById('adminLoginForm');
+        const list = document.getElementById('resultList');
+
+        // 간단한 비밀번호 체크 (실제 서비스에서는 서버 검증 필요)
+        if (pwdInput.value === 'admin123') {
+            errorMsg.innerText = "";
+            form.style.display = 'none';
+            list.style.display = 'block';
+            renderResults(); // 결과 렌더링
+        } else {
+            errorMsg.innerText = "비밀번호가 틀렸습니다.";
+            pwdInput.value = "";
+        }
+    }
+
+    function renderResults() {
+        const list = document.getElementById('resultList');
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+        // 모든 투표 데이터를 가져오는 시뮬레이션 (로컬스토리지는 단일 사용자 기준이므로,
+        // 실제 다중 사용자 환경에서는 서버 DB 가 필요합니다. 
+        // 여기서는 데모를 위해 로컬스토리지에 저장된 '내 투표'만 표시하거나,
+        // 만약 여러 사람이 쓴다면 별도의 배열 구조가 필요합니다.)
+
+        // ※ 주의: 로컬스토리지는 브라우저마다 독립적입니다. 
+        // 이 코드는 '현재 접속한 브라우저'의 투표 내역만 보여줍니다.
+        // 실제 운영 시에는 서버에서 모든 투표를 가져와야 합니다.
+        // 데모 목적상, 아래 코드는 '내가 투표한 내용'을 결과로 보여줍니다.
+
+        let html = '';
+        const count = data.totalCount || 0; // 총 투표수 (데모용)
+
+        if (data.myVote === 'attend') {
+            html += `<div class="result-item"><span>나 (접속자)</span><span class="result-badge badge-yes">참석</span></div>`;
+        } else if (data.myVote === 'absent') {
+            html += `<div class="result-item"><span>나 (접속자)</span><span class="result-badge badge-no">불참</span></div>`;
+        } else {
+            html += `<div class="result-item"><span>아직 투표하지 않았습니다.</span></div>`;
+        }
+
+        // (참고) 실제 다중 사용자 구현을 위해서는 서버 API 에서 JSON 을 받아와야 합니다.
+        // 여기서는 로컬스토리지 특성상 '내 투표'만 확인 가능한 점을 안내합니다.
+        if (!data.myVote) {
+            html += `<div style="color:#999; font-size:0.8rem; margin-top:10px; text-align:center;">
+                        ※ 이 기기에서는 본인 투표만 확인 가능합니다.<br>
+                        (실제 운영 시 서버 연동 필요)
+                     </div>`;
+        }
+
+        list.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
